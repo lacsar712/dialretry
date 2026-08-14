@@ -17,6 +17,9 @@ func Do(ctx context.Context, attempts int, backoff time.Duration, dial DialFunc)
 	}
 	var last error
 	for i := 0; i < attempts; i++ {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		last = dial(ctx)
 		if last == nil {
 			return nil
@@ -24,7 +27,13 @@ func Do(ctx context.Context, attempts int, backoff time.Duration, dial DialFunc)
 		if i+1 == attempts {
 			break
 		}
-		time.Sleep(backoff)
+		timer := time.NewTimer(backoff)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return ctx.Err()
+		case <-timer.C:
+		}
 	}
 	if last == nil {
 		last = errors.New("dial failed")
