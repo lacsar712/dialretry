@@ -24,7 +24,11 @@ func Do(ctx context.Context, attempts int, backoff time.Duration, dial DialFunc)
 		if i+1 == attempts {
 			break
 		}
-		time.Sleep(backoff)
+		select {
+		case <-time.After(backoff):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
 	}
 	if last == nil {
 		last = errors.New("dial failed")
