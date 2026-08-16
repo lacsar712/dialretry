@@ -1,15 +1,14 @@
-# dialretry
+#!/bin/bash
+set -e
 
-带间隔等待的拨号重试工具：调用方传入 context、最大次数和两次尝试之间的等待时间，失败则再试。
+IMAGE_NAME=${1:-my-project}
+DOCKER_PLATFORM=${2:-linux/amd64}
 
-## 构建 / 测试
+docker build --platform $DOCKER_PLATFORM -f benzhi.Dockerfile -t $IMAGE_NAME .
 
-```bash
-go build ./...
-go test ./... -count=1
-go run ./cmd/retrydemo
-```
-
-## 本题
-
-含 Bug 的修前树：第一次拨号失败后进入间隔等待，此时取消 context，`Do` 不能及时返回。详见 `BUG_REPRO.md`。
+echo ""
+echo "✅ Docker image '$IMAGE_NAME' built successfully!"
+echo ""
+echo "📋 Next steps (for testing):"
+echo "  • Interactive shell：docker run -it $IMAGE_NAME:latest"
+echo ""
